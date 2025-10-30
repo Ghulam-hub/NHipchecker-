@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>NHipcheker</title>
+  <style>
+    body {margin:0;font-family:Arial, sans-serif;background:#fff;color:#000;}
+    header {background:#f0f0f0;color:gray;text-align:center;padding:20px;font-size:28px;font-weight:bold;}
+    .box {max-width:500px;margin:40px auto;padding:20px;border-radius:10px;box-shadow:0 0 10px rgba(0,0,0,0.1);}
+    input{width:100%;padding:10px;border:1px solid #ccc;border-radius:6px;margin-bottom:10px;}
+    button{background:#444;color:#fff;padding:10px 20px;border:none;border-radius:6px;cursor:pointer;float:right;}
+    .result{margin-top:20px;background:#f9f9f9;padding:10px;border-radius:8px;border:1px solid #ddd;}
+  </style>
+</head>
+<body>
+<header>NHipcheker</header>
+<div class="box">
+  <input type="text" id="ipInput" placeholder="Enter IP or leave blank">
+  <button onclick="checkIP()">Check IP</button>
+  <div class="result" id="result"></div>
+</div>
+
+<script>
+async function checkIP(){
+  const ip = document.getElementById("ipInput").value.trim();
+  const res = document.getElementById("result");
+  res.innerHTML="Checking...";
+  const url = ip ? `https://ipapi.co/${ip}/json/` : `https://ipapi.co/json/`;
+  const r = await fetch(url);
+  const d = await r.json();
+
+  let checked = JSON.parse(localStorage.getItem("checkedIPs")) || [];
+  const duplicate = checked.includes(d.ip);
+  if(!duplicate) checked.push(d.ip);
+  localStorage.setItem("checkedIPs", JSON.stringify(checked));
+
+  res.innerHTML = `
+    <p><b>IP:</b> ${d.ip}</p>
+    <p><b>Country:</b> ${d.country_name}</p>
+    <p><b>Region:</b> ${d.region}</p>
+    <p><b>City:</b> ${d.city}</p>
+    <p><b>ISP:</b> ${d.org}</p>
+    <p><b>Status:</b> ${duplicate ? "Duplicate ❌" : "Unique ✅"}</p>`;
+}
+</script>
+</body>
+</html>
